@@ -31,6 +31,15 @@ WebP is the future of web image formats, offering a range of benefits over tradi
 - **High-Quality Conversion**: We prioritize the quality of your images, providing lossless and lossy conversion options to suit your needs.
 - **Optimized for Speed**: With batch processing and fast conversion times, WebPify helps you streamline your image optimization workflow.
 
+## Hosting
+
+The hosted copy is served by Cloudflare as static files (Workers static assets): no server of ours runs anything. `wrangler.toml` holds the setup; security headers come from `public/_headers`.
+
+```bash
+npm run build
+npx wrangler deploy
+```
+
 ## Privacy
 
 Conversion runs entirely in your browser, on a canvas. Images are never uploaded and nothing is stored. The hosted copy's Content Security Policy (`connect-src 'self'`, see `public/_headers`) stops the page from sending data to any other address.
