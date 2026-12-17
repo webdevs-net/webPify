@@ -31,33 +31,29 @@ WebP is the future of web image formats, offering a range of benefits over tradi
 - **High-Quality Conversion**: We prioritize the quality of your images, providing lossless and lossy conversion options to suit your needs.
 - **Optimized for Speed**: With batch processing and fast conversion times, WebPify helps you streamline your image optimization workflow.
 
-## Redis Counter Feature
+## Conversion counter (optional)
 
-WebPify includes a built-in conversion counter that tracks the total number of images converted. This feature requires Redis configuration:
+The page can show how many images WebPify has converted. It is off unless you set it up, and it only ever sends a number: no image, file name or visitor data.
 
-### Environment Variables
+The count lives in [Upstash Redis](https://upstash.com/), behind a small Cloudflare Worker in [`worker/`](worker/counter.js). The Upstash token stays in the Worker as a secret; the browser only calls the Worker's public URL. (Never put a Redis token in a `VITE_` variable: Vite builds those into the JavaScript every visitor downloads.)
 
-Create a `.env` file in the root directory with the following variables:
+1. Create an Upstash Redis database (free tier is fine) and copy its REST URL and token.
+2. Deploy the Worker, with your site's address in `worker/wrangler.toml` (`ALLOWED_ORIGIN`):
 
-```bash
-VITE_UPSTASH_REDIS_REST_URL=https://your-instance.upstash.io
-VITE_UPSTASH_REDIS_REST_TOKEN=your_redis_token_here
-```
+   ```bash
+   cd worker
+   npx wrangler secret put UPSTASH_REDIS_REST_URL
+   npx wrangler secret put UPSTASH_REDIS_REST_TOKEN
+   npx wrangler deploy
+   ```
 
-### How It Works
+3. In the site's `.env`, point the page at the Worker:
 
-- The counter starts at 3500 if no previous count exists
-- Each successful image conversion increments the counter by 1
-- The current count is displayed at the bottom of the page
-- The counter persists across sessions and server restarts
+   ```bash
+   VITE_COUNTER_ENDPOINT=https://webpify-counter.<your-account>.workers.dev/count
+   ```
 
-### Setup Instructions
-
-1. Sign up for [Upstash Redis](https://upstash.com/) (free tier available)
-2. Create a new Redis database
-3. Copy the REST URL and REST Token from your dashboard
-4. Add them to your `.env` file
-5. Restart your development server
+`GET /count` reads the total; `POST /count` adds one with Redis `INCR`, so two conversions at once are both counted. Only `ALLOWED_ORIGIN` may add to the count.
 
 ## License
 

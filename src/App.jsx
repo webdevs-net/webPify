@@ -5,7 +5,7 @@ import CompressionOptions from "./components/CompressionOptions";
 import ImageList from "./components/ImageList";
 import Counter from "./components/Counter";
 import { convertToWebP, downloadAsZip } from "./utils/imageProcessing";
-import { redisCounter } from "./utils/redisCounter";
+import { counterEnabled, getCount, incrementCount } from "./utils/counter";
 
 function App() {
   const [images, setImages] = useState([]);
@@ -24,7 +24,7 @@ function App() {
   // Function to increment conversion counter
   const incrementConversionCounter = async () => {
     try {
-      const newCount = await redisCounter.incrementCounter();
+      const newCount = await incrementCount();
       if (newCount !== null) {
         setConversionCount(newCount);
       }
@@ -37,8 +37,8 @@ function App() {
   const refreshCounter = async () => {
     try {
       setIsCounterLoading(true);
-      const currentCount = await redisCounter.getCounter();
-      setConversionCount(currentCount);
+      const currentCount = await getCount();
+      if (currentCount !== null) setConversionCount(currentCount);
     } catch (error) {
       console.error('Error refreshing counter:', error);
     } finally {
@@ -50,8 +50,8 @@ function App() {
   useEffect(() => {
     const loadInitialCounter = async () => {
       try {
-        const currentCount = await redisCounter.getCounter();
-        setConversionCount(currentCount);
+        const currentCount = await getCount();
+        if (currentCount !== null) setConversionCount(currentCount);
       } catch (error) {
         console.error('Error loading initial counter:', error);
       } finally {
@@ -153,7 +153,7 @@ function App() {
         );
 
         // Increment conversion counter for successful conversion
-        await incrementConversionCounter();
+        incrementConversionCounter(); // counted in the background; never slows a conversion
 
         processedCount++;
         setOverallProgress(Math.round((processedCount / totalImages) * 100));
@@ -345,7 +345,9 @@ function App() {
       </div>
       
       {/* Conversion Counter */}
-      <Counter count={conversionCount} isLoading={isCounterLoading} />
+      {counterEnabled && (
+        <Counter count={conversionCount} isLoading={isCounterLoading} />
+      )}
     </div>
   );
 }
