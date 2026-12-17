@@ -6,6 +6,11 @@ compatibility_date = "2026-12-01"
 # Comma-separated list of sites allowed to add to the count.
 ALLOWED_ORIGIN = "https://webpify.webdevs.net"
 
-# Secrets are set with wrangler, never written here:
-#   npx wrangler secret put UPSTASH_REDIS_REST_URL
-#   npx wrangler secret put UPSTASH_REDIS_REST_TOKEN
+# The count is stored in a Durable Object: no outside database, no secrets.
+[[durable_objects.bindings]]
+name = "COUNTER"
+class_name = "Counter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Counter"]
