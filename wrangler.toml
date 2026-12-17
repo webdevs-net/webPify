@@ -2,6 +2,12 @@
 # Cloudflare serves the built files in dist/, with headers from public/_headers.
 name = "webpify"
 compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Public address. Cloudflare creates and manages the DNS record for it.
+routes = [
+  { pattern = "webpify.webdevs.net", custom_domain = true }
+]
 
 [assets]
 directory = "./dist"
