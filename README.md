@@ -31,26 +31,9 @@ WebP is the future of web image formats, offering a range of benefits over tradi
 - **High-Quality Conversion**: We prioritize the quality of your images, providing lossless and lossy conversion options to suit your needs.
 - **Optimized for Speed**: With batch processing and fast conversion times, WebPify helps you streamline your image optimization workflow.
 
-## Conversion counter (optional)
+## Privacy
 
-The page can show how many images WebPify has converted. It is off unless you set it up, and it only ever sends a number: no image, file name or visitor data.
-
-The count is kept by a small Cloudflare Worker in [`worker/`](worker/counter.js), stored in a Durable Object (Cloudflare's own storage). There is no outside database and no credentials: nothing secret ever reaches the browser. (Never put a token in a `VITE_` variable: Vite builds those into the JavaScript every visitor downloads.)
-
-1. Put your site's address in `worker/wrangler.toml` (`ALLOWED_ORIGIN`), then deploy:
-
-   ```bash
-   cd worker
-   npx wrangler deploy
-   ```
-
-2. In the site's `.env`, point the page at the Worker:
-
-   ```bash
-   VITE_COUNTER_ENDPOINT=https://webpify-counter.<your-subdomain>.workers.dev/count
-   ```
-
-`GET /count` reads the total; `POST /count` adds one. A Durable Object handles one request at a time, so conversions that finish together are all counted. Only `ALLOWED_ORIGIN` may add to the count.
+Conversion runs entirely in your browser, on a canvas. Images are never uploaded and nothing is stored. The hosted copy's Content Security Policy (`connect-src 'self'`, see `public/_headers`) stops the page from sending data to any other address.
 
 ## License
 
