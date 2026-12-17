@@ -1,0 +1,11 @@
+name = "webpify-counter"
+main = "counter.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Comma-separated list of sites allowed to add to the count.
+ALLOWED_ORIGIN = "https://webpify.webdevs.net"
+
+# Secrets are set with wrangler, never written here:
+#   npx wrangler secret put UPSTASH_REDIS_REST_URL
+#   npx wrangler secret put UPSTASH_REDIS_REST_TOKEN
