@@ -3,9 +3,8 @@ import Header from "./components/Header";
 import ImageUploader from "./components/ImageUploader";
 import CompressionOptions from "./components/CompressionOptions";
 import ImageList from "./components/ImageList";
-import Counter from "./components/Counter";
+import PrivacyNote from "./components/PrivacyNote";
 import { convertToWebP, downloadAsZip } from "./utils/imageProcessing";
-import { counterEnabled, getCount, incrementCount } from "./utils/counter";
 
 function App() {
   const [images, setImages] = useState([]);
@@ -18,49 +17,6 @@ function App() {
   const [isDownloading, setIsDownloading] = useState(false);
   const [lossless, setLossless] = useState(false);
   const [preserveMetadata, setPreserveMetadata] = useState(false);
-  const [conversionCount, setConversionCount] = useState(0);
-  const [isCounterLoading, setIsCounterLoading] = useState(true);
-
-  // Function to increment conversion counter
-  const incrementConversionCounter = async () => {
-    try {
-      const newCount = await incrementCount();
-      if (newCount !== null) {
-        setConversionCount(newCount);
-      }
-    } catch (error) {
-      console.error('Error incrementing conversion counter:', error);
-    }
-  };
-
-  // Function to refresh counter display
-  const refreshCounter = async () => {
-    try {
-      setIsCounterLoading(true);
-      const currentCount = await getCount();
-      if (currentCount !== null) setConversionCount(currentCount);
-    } catch (error) {
-      console.error('Error refreshing counter:', error);
-    } finally {
-      setIsCounterLoading(false);
-    }
-  };
-
-  // Load initial counter value
-  useEffect(() => {
-    const loadInitialCounter = async () => {
-      try {
-        const currentCount = await getCount();
-        if (currentCount !== null) setConversionCount(currentCount);
-      } catch (error) {
-        console.error('Error loading initial counter:', error);
-      } finally {
-        setIsCounterLoading(false);
-      }
-    };
-
-    loadInitialCounter();
-  }, []);
 
   // Track changes to compression options
   useEffect(() => {
@@ -152,8 +108,6 @@ function App() {
           )
         );
 
-        // Increment conversion counter for successful conversion
-        incrementConversionCounter(); // counted in the background; never slows a conversion
 
         processedCount++;
         setOverallProgress(Math.round((processedCount / totalImages) * 100));
@@ -344,10 +298,7 @@ function App() {
         </main>
       </div>
       
-      {/* Conversion Counter */}
-      {counterEnabled && (
-        <Counter count={conversionCount} isLoading={isCounterLoading} />
-      )}
+      <PrivacyNote />
     </div>
   );
 }
